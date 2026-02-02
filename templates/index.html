@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Soul of Himalayas Café</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="overlay">
+    <div class="card">
+
+        <h1>☕ Soul of Himalayas Café</h1>
+        <p class="tagline">Where mountains brew warmth & flavors find peace</p>
+
+        <p class="welcome">
+            Welcome to Soul of Himalayas Café 🍃<br>
+            Please relax and tell me what you’d like to order today.
+<div class="image-cards">
+    <img src="/static/cafe_work.jpg" alt="People working in cafe">
+    <img src="/static/cafe_people.jpg" alt="Cafe ambience">
+</div>
+          
+        </p>
+
+        <input id="orderText" type="text" placeholder="Type or speak your order…" />
+
+        <div class="buttons">
+            <button onclick="placeOrder()">Place Order</button>
+            <button class="voice" onclick="startVoice()">🎤 Speak</button>
+        </div>
+
+        <p id="result"></p>
+
+    </div>
+</div>
+
+<script>
+function speak(text) {
+    const msg = new SpeechSynthesisUtterance(text);
+    msg.lang = "en-US";
+    window.speechSynthesis.speak(msg);
+}
+
+function placeOrder() {
+    let text = document.getElementById("orderText").value;
+
+    fetch("/nlp-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: text })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("result").innerText = data.message;
+        speak(data.message);
+    });
+}
+
+function startVoice() {
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang = "en-US";
+    recognition.start();
+
+    recognition.onresult = function(event) {
+        document.getElementById("orderText").value =
+            event.results[0][0].transcript;
+    };
+
+    recognition.onerror = function() {
+        alert("Voice recognition error. Try again.");
+    };
+}
+</script>
+
+</body>
+</html>
